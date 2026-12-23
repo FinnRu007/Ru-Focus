@@ -82,6 +82,7 @@
   /* ---------- Dislike-Zahl ---------- */
 
   var dislikeCount = {}; // videoId -> Zahl | null
+  var dislikeTries = {}; // videoId -> Anzahl der Abrufe
 
   function compact(n) {
     try {
@@ -106,6 +107,13 @@
           dislikeCount[v] =
             resp && typeof resp.dislikes === "number" ? resp.dislikes : null;
           console.debug(LOG, "Dislikes für", v, "=", dislikeCount[v]);
+          dislikeTries[v] = (dislikeTries[v] || 0) + 1;
+          if (dislikeCount[v] === null && dislikeTries[v] < 5) {
+            // Abruf fehlgeschlagen: mit wachsendem Abstand erneut versuchen.
+            setTimeout(function () {
+              delete dislikeCount[v];
+            }, 2000 * dislikeTries[v]);
+          }
           if (currentVideoId() === v) renderDislikes(v);
         });
       } catch (e) {
@@ -116,26 +124,26 @@
     renderDislikes(v);
   }
 
+  // YouTube hält mehrere Dislike-Buttons im DOM (Player-Overlay, versteckte
+  // Kopien, Kommentare). Gesucht ist der sichtbare unter dem Video.
   function findDislikeButton() {
-    var host = document.querySelector(
-      "ytd-watch-metadata dislike-button-view-model, " +
-        "dislike-button-view-model, " +
-        "#segmented-dislike-button, " +
-        "ytd-toggle-button-renderer#dislike-button, " +
-        'segmented-like-dislike-button-view-model button[aria-label*="islike"]'
-    );
-    if (!host) {
-      // Fallback: das zweite Segment neben dem Like-Button
-      var seg = document.querySelector(
-        "segmented-like-dislike-button-view-model, ytd-segmented-like-dislike-button-renderer"
-      );
-      if (seg) {
-        var btns = seg.querySelectorAll("button");
-        if (btns.length >= 2) return btns[1];
+    var selectors = [
+      "ytd-watch-metadata dislike-button-view-model button",
+      "ytd-watch-metadata #segmented-dislike-button button",
+      "ytd-watch-metadata segmented-like-dislike-button-view-model button:last-of-type",
+      "segmented-like-dislike-button-view-model dislike-button-view-model button",
+      "ytd-toggle-button-renderer#dislike-button button"
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var found = document.querySelectorAll(selectors[i]);
+      for (var k = 0; k < found.length; k++) {
+        var box = found[k].getBoundingClientRect();
+        if (box.width > 0 && box.height > 0 && !found[k].closest("#comments, #movie_player")) {
+          return found[k];
+        }
       }
-      return null;
     }
-    return host.tagName === "BUTTON" ? host : host.querySelector("button");
+    return null;
   }
 
   // Die Zahl sitzt im Dislike-Button selbst, direkt hinter dem Daumen. Den
@@ -207,7 +215,8 @@
     "button:has(> .ytsd-dislike-count){" +
     "display:inline-flex !important;align-items:center;justify-content:center;" +
     "width:auto !important;max-width:none !important;padding:0 16px 0 12px !important}" +
-    ":is(dislike-button-view-model,#segmented-dislike-button):has(.ytsd-dislike-count){" +
+    ":is(dislike-button-view-model,#segmented-dislike-button):has(.ytsd-dislike-count)," +
+    ":is(dislike-button-view-model,#segmented-dislike-button) :has(> button > .ytsd-dislike-count){" +
     "width:auto !important;max-width:none !important;overflow:visible !important}" +
     ".ytsd-dislike-count{flex:none;margin-left:6px;font:inherit;color:inherit;" +
     "white-space:nowrap;pointer-events:none}";
