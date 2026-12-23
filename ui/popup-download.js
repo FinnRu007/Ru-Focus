@@ -15,7 +15,8 @@
     var name = job.format.toUpperCase();
     var texts = {
       start: name + " startet …",
-      progress: name + ": " + Math.floor(job.percent || 0) + " %",
+      progress: name + ": " + Math.floor(job.percent || 0) + " %" +
+        (job.size ? " von " + YTSD_SIZE(job.size) : ""),
       convert: name + " wird erstellt …",
       done: "Gespeichert: " + job.file,
       error: job.error,

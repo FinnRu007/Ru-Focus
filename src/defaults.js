@@ -31,6 +31,15 @@ var YTSD_DEFAULTS = {
   blocklist: ["instagram.com"]  // gesperrte Domains (ohne "https://" / "www.")
 };
 
+// Größe wie im Download-Bereich von Chrome, z. B. "12,3 MB".
+function YTSD_SIZE(bytes) {
+  if (!bytes) return "";
+  var mb = bytes / 1048576;
+  return mb >= 1024
+    ? (mb / 1024).toFixed(1).replace(".", ",") + " GB"
+    : mb.toFixed(mb < 10 ? 1 : 0).replace(".", ",") + " MB";
+}
+
 // In Service-Worker (importScripts) verfügbar machen:
 if (typeof self !== "undefined") {
   self.YTSD_DEFAULTS = YTSD_DEFAULTS;

@@ -62,7 +62,8 @@
       if (active(job)) {
         text =
           job.status === "progress"
-            ? name + " " + Math.floor(job.percent || 0) + " %"
+            ? name + " " + Math.floor(job.percent || 0) + " %" +
+              (job.size ? " von " + YTSD_SIZE(job.size) : "")
             : job.status === "convert"
               ? name + " wird erstellt …"
               : name + " startet …";
@@ -144,11 +145,12 @@
   var st = document.createElement("style");
   st.textContent =
     ".ytsd-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0;" +
-    "font-family:Roboto,Arial,sans-serif;font-size:14px;color:var(--yt-spec-text-primary,currentColor)}" +
+    "font-family:Roboto,Arial,sans-serif;font-size:14px;color:#0f0f0f}" +
+    "html[dark] .ytsd-dl{color:#f1f1f1}" +
     ".ytsd-dl button{height:36px;padding:0 16px;border:0;border-radius:18px;cursor:pointer;" +
     "font:500 14px Roboto,Arial,sans-serif;color:inherit;" +
-    "background:var(--yt-spec-badge-chip-background,rgba(128,128,128,.18))}" +
-    ".ytsd-dl button:hover{filter:brightness(.9)}" +
+    "background:rgba(128,128,128,.18)}" +
+    ".ytsd-dl button:hover{background:rgba(128,128,128,.32)}" +
     ".ytsd-dl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}";
   (document.head || document.documentElement).appendChild(st);
 })();

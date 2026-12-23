@@ -71,6 +71,11 @@ geladenen Titel genommen, weil ein Mix kein festes Ende hat. Ein zweiter Lauf l�
 nur neue Titel nach. Nach einem Update der Erweiterung `helper/install.bat`
 erneut ausführen.
 
+Jeder Download steht auch im Download-Bereich von Chrome und lässt sich dort
+abbrechen oder öffnen. Chrome kennt die Größe erst, wenn die Datei fertig
+zusammengesetzt ist. Prozent und Größe stehen deshalb auf dem Knopf, die Prozentzahl
+zusätzlich auf dem Symbol der Erweiterung.
+
 Dateien landen in `Downloads\YouTube`. Geht der Download nach einem YouTube-Umbau
 nicht mehr, `helper/update.bat` ausführen. Entfernen: `helper/uninstall.bat`.
 
@@ -123,6 +128,7 @@ icons/                   16 / 32 / 48 / 128 px
 | `storage` | Einstellungen speichern |
 | `declarativeNetRequest` | gesperrte Domains auf die Hinweisseite umleiten |
 | `alarms` | die 10-Minuten-Freischaltung nach Ablauf zurücksetzen |
+| `downloads` | fertige Dateien in den Download-Bereich von Chrome übernehmen |
 | `nativeMessaging` | Downloads an das lokale Hilfsprogramm übergeben |
 | `host_permissions: <all_urls>` | Shorts auf YouTube, Cookie-Banner auf beliebigen Seiten, Abruf der Dislike-Zahl von `returnyoutubedislikeapi.com` |
 

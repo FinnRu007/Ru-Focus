@@ -197,10 +197,14 @@
       : "";
     var text = {
       start: name + " startet …",
-      progress: name + pos + " (" + Math.floor(job.percent || 0) + " %)",
+      progress: name + pos + " (" + Math.floor(job.percent || 0) + " %" +
+        (job.size ? " von " + YTSD_SIZE(job.size) : "") + ")",
       convert: name + pos + " wird erstellt …",
       done:
-        "Fertig: " + job.count + " Titel in " + job.file +
+        (job.count || !job.skipped
+          ? "Fertig: " + job.count + " Titel in " + job.file
+          : "Alle Titel sind schon da: " + job.file) +
+        (job.count && job.skipped ? ". Schon vorhanden: " + job.skipped : "") +
         (job.failed ? ". Nicht verfügbar: " + job.failed : ""),
       error: job.error,
       cancelled: "Playlist-Download abgebrochen. Fertige Titel bleiben erhalten."
@@ -234,9 +238,10 @@
   st.textContent =
     ".ytsd-pl-menu button{display:flex;align-items:center;gap:16px;width:100%;min-height:40px;" +
     "padding:0 16px;border:0;background:none;cursor:pointer;text-align:left;white-space:nowrap;" +
-    "font:400 14px/20px Roboto,Arial,sans-serif;color:var(--yt-spec-text-primary,#0f0f0f)}" +
+    "font:400 14px/20px Roboto,Arial,sans-serif;color:#0f0f0f}" +
+    "html[dark] .ytsd-pl-menu button{color:#f1f1f1}" +
     ".ytsd-pl-menu button:hover,.ytsd-pl-menu button:focus-visible{" +
-    "background:var(--yt-spec-10-percent-layer,rgba(128,128,128,.2));outline:none}" +
+    "background:rgba(128,128,128,.2);outline:none}" +
     ".ytsd-pl-menu svg{width:24px;height:24px;fill:currentColor;flex:none}" +
     ".ytsd-pl-toast{position:fixed;right:24px;bottom:24px;z-index:99999;display:flex;" +
     "align-items:center;gap:16px;max-width:420px;padding:12px 16px;border-radius:12px;" +
