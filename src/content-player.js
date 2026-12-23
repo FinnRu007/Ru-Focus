@@ -138,57 +138,27 @@
     return host.tagName === "BUTTON" ? host : host.querySelector("button");
   }
 
+  // Die Zahl sitzt im Dislike-Button selbst, direkt hinter dem Daumen. Den
+  // nötigen Platz schafft das CSS am Dateiende (YouTube gibt eine feste Breite vor).
   function renderDislikes(v) {
     var n = dislikeCount[v];
-    if (n === null || n === undefined) return;
-
-    // Anker = die komplette Like/Dislike-Pille (bzw. der Dislike-Container).
-    // Die Zahl wird NEBEN die Pille gesetzt, nicht in den Button – der
-    // Button schneidet zusätzlichen Text sonst ab.
     var btn = findDislikeButton();
-    var anchor =
-      document.querySelector(
-        "ytd-watch-metadata segmented-like-dislike-button-view-model, " +
-          "ytd-watch-metadata ytd-segmented-like-dislike-button-renderer, " +
-          "segmented-like-dislike-button-view-model, " +
-          "ytd-segmented-like-dislike-button-renderer"
-      ) ||
-      (btn &&
-        btn.closest(
-          "dislike-button-view-model, #segmented-dislike-button, ytd-toggle-button-renderer#dislike-button"
-        )) ||
-      btn;
-
-    if (!anchor || !anchor.parentElement) {
-      if (!renderDislikes._warned) {
-        console.debug(LOG, "Dislike-Bereich noch nicht da – versuche es weiter");
-        renderDislikes._warned = true;
-      }
+    var txt = document.querySelector(".ytsd-dislike-count");
+    if (n === null || n === undefined) {
+      if (txt) txt.remove(); // sonst bliebe die Zahl des vorigen Videos stehen
       return;
     }
-
-    var label = compact(n);
-    var host = anchor.parentElement;
-    var txt = host.querySelector(":scope > .ytsd-dislike-count");
-
-    if (
-      txt &&
-      txt.textContent === label &&
-      txt.previousElementSibling === anchor
-    ) {
-      return; // schon korrekt platziert
-    }
+    if (!btn || !btn.firstElementChild) return;
 
     if (!txt) {
       txt = document.createElement("span");
       txt.className = "ytsd-dislike-count";
-      txt.title = "Dislikes – Schätzung von returnyoutubedislike.com";
     }
-    txt.textContent = label;
-    if (anchor.nextElementSibling !== txt) {
-      anchor.insertAdjacentElement("afterend", txt);
+    var label = compact(n);
+    if (txt.textContent !== label) txt.textContent = label;
+    if (txt.parentElement !== btn) {
+      btn.firstElementChild.insertAdjacentElement("afterend", txt);
     }
-    console.debug(LOG, "Dislike-Zahl eingeblendet:", label);
   }
 
   /* ---------- übersetzten Titel zurücksetzen ---------- */
@@ -234,12 +204,12 @@
 
   var st = document.createElement("style");
   st.textContent =
-    ".ytsd-dislike-count{" +
-    "display:inline-flex !important;align-items:center;align-self:center;" +
-    "visibility:visible !important;opacity:1 !important;" +
-    "flex:0 0 auto;margin:0 4px 0 8px;padding:0;" +
-    "font-family:'Roboto',Arial,sans-serif;font-size:1.4rem;line-height:2rem;" +
-    "font-weight:500;white-space:nowrap;" +
-    "color:var(--yt-spec-text-primary, currentColor)}";
+    "button:has(> .ytsd-dislike-count){" +
+    "display:inline-flex !important;align-items:center;justify-content:center;" +
+    "width:auto !important;max-width:none !important;padding:0 16px 0 12px !important}" +
+    ":is(dislike-button-view-model,#segmented-dislike-button):has(.ytsd-dislike-count){" +
+    "width:auto !important;max-width:none !important;overflow:visible !important}" +
+    ".ytsd-dislike-count{flex:none;margin-left:6px;font:inherit;color:inherit;" +
+    "white-space:nowrap;pointer-events:none}";
   (document.head || document.documentElement).appendChild(st);
 })();

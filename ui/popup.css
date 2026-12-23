@@ -40,6 +40,10 @@
 .download-actions {
   display: flex;
   gap: 8px;
+  margin-bottom: 8px;
+}
+.download [hidden] {
+  display: none;
 }
 .download-status {
   margin: 8px 0;

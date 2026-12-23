@@ -64,6 +64,13 @@ Funktioniert genauso in Edge, Brave und anderen Chromium-Browsern.
 2. Erweiterung in `chrome://extensions` neu laden.
 3. In den Optionen unter „YouTube: Download“ auf *Prüfen* klicken.
 
+**Playlists:** in der Playlist auf die drei Punkte klicken und „Playlist als MP3“
+oder „Playlist als MP4“ wählen (geht auch im Popup). Alle Titel landen in einem
+Ordner mit dem Namen der Playlist. Bei Mixen werden die gerade in der Seitenleiste
+geladenen Titel genommen, weil ein Mix kein festes Ende hat. Ein zweiter Lauf lädt
+nur neue Titel nach. Nach einem Update der Erweiterung `helper/install.bat`
+erneut ausführen.
+
 Dateien landen in `Downloads\YouTube`. Geht der Download nach einem YouTube-Umbau
 nicht mehr, `helper/update.bat` ausführen. Entfernen: `helper/uninstall.bat`.
 
@@ -99,6 +106,7 @@ src/
                          YouTube-Player-API erreichbar)
   content-cookies.js     lehnt Cookie-Banner ab
   content-download.js    MP3-/MP4-Knöpfe unter dem Video
+  content-playlist.js    Playlist-Download im Drei-Punkte-Menü
   download-bg.js         Verbindung vom Service-Worker zum Hilfsprogramm
 helper/                  Hilfsprogramm (Python, yt-dlp) samt Installation
 ui/

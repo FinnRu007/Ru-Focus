@@ -8,6 +8,7 @@
   var cancelBtn = document.getElementById("downloadCancel");
   var videoId = null;
   var current = null;
+  var tabId = null;
 
   function show(job) {
     current = job;
@@ -32,11 +33,19 @@
       return;
     }
     if (!/(^|\.)youtube\.com$/.test(url.hostname)) return;
+    tabId = tabs[0].id;
+    if (url.searchParams.get("list")) {
+      area.hidden = false;
+      document.getElementById("playlistActions").hidden = false;
+    }
     var id =
       url.pathname === "/watch"
         ? url.searchParams.get("v")
         : (url.pathname.match(/^\/shorts\/([^/]+)/) || [])[1];
-    if (!/^[A-Za-z0-9_-]{11}$/.test(id || "")) return;
+    if (!/^[A-Za-z0-9_-]{11}$/.test(id || "")) {
+      area.querySelector(".download-actions").hidden = true; // reine Playlist-Seite
+      return;
+    }
     videoId = id;
     area.hidden = false;
     chrome.runtime.sendMessage({ type: "dl-query", videoId: id }, function (res) {
@@ -53,6 +62,23 @@
         videoId: videoId,
         format: b.dataset.format
       });
+    });
+  });
+
+  // Startet über den YouTube-Tab, dort erscheint auch der Fortschritt.
+  area.querySelectorAll("[data-playlist]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      chrome.tabs.sendMessage(
+        tabId,
+        { type: "dl-playlist", format: b.dataset.playlist },
+        function () {
+          if (chrome.runtime.lastError) {
+            statusEl.textContent = "Bitte die YouTube-Seite neu laden.";
+          } else {
+            window.close();
+          }
+        }
+      );
     });
   });
 

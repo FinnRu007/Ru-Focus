@@ -8,7 +8,12 @@
 
 const DL_HOST = "de.ruservices.focus_downloader";
 const DL_ID = /^[A-Za-z0-9_-]{11}$/;
-const dlJobs = new Map(); // "id:format" -> { state, port }
+const DL_LIST = /^[A-Za-z0-9_-]{2,100}$/;
+const dlJobs = new Map(); // "id:format" oder "list:id:format" -> { state, port }
+
+function dlKey(msg) {
+  return (msg.listId ? "list:" + msg.listId : msg.videoId) + ":" + msg.format;
+}
 
 function dlErrorText(message) {
   const m = String(message || "");
@@ -20,6 +25,11 @@ function dlErrorText(message) {
 
 function dlPublish(job) {
   const msg = { type: "dl-state", job: job.state };
+  if (job.tabId !== undefined) {
+    // Playlist: nur der Tab, in dem sie gestartet wurde, zeigt den Fortschritt.
+    chrome.tabs.sendMessage(job.tabId, msg).catch(() => {});
+    return;
+  }
   chrome.runtime.sendMessage(msg).catch(() => {}); // Popup, falls offen
   chrome.tabs
     .query({ url: "*://*.youtube.com/*" })
@@ -29,15 +39,16 @@ function dlPublish(job) {
     .catch(() => {});
 }
 
-async function dlStart(videoId, format) {
-  if (!DL_ID.test(videoId || "") || !["mp3", "mp4"].includes(format)) {
-    return { ok: false };
-  }
-  const key = videoId + ":" + format;
+async function dlStart(msg, tabId) {
+  const { videoId, listId, format } = msg;
+  const valid = listId ? DL_LIST.test(listId) : DL_ID.test(videoId || "");
+  if (!valid || !["mp3", "mp4"].includes(format)) return { ok: false };
+  const key = dlKey(msg);
   const running = dlJobs.get(key);
   if (running && running.port) return { ok: true };
 
-  const job = { state: { videoId, format, status: "start" }, port: null };
+  const job = { state: { videoId, listId, format, status: "start" }, port: null };
+  if (listId) job.tabId = tabId;
   dlJobs.set(key, job);
   job.port = chrome.runtime.connectNative(DL_HOST);
 
@@ -53,6 +64,9 @@ async function dlStart(videoId, format) {
 
   job.port.onMessage.addListener((m) => {
     if (!job.port || !m) return;
+    if (listId && m.error === "Ungültige Anfrage.") {
+      m.error = "Hilfsprogramm ist veraltet. Bitte helper/install.bat erneut ausführen.";
+    }
     if (m.status === "done" || m.status === "error") {
       finish(m);
     } else {
@@ -72,8 +86,11 @@ async function dlStart(videoId, format) {
   });
   if (job.port) {
     job.port.postMessage({
-      action: "download",
+      action: listId ? "playlist" : "download",
       videoId,
+      listId,
+      videoIds: msg.videoIds,
+      title: msg.title,
       format,
       quality: format === "mp3" ? s.mp3Quality : s.mp4Quality
     });
@@ -84,13 +101,13 @@ async function dlStart(videoId, format) {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (!msg) return;
   if (msg.type === "dl-start") {
-    dlStart(msg.videoId, msg.format).then(sendResponse, (e) =>
+    dlStart(msg, sender.tab && sender.tab.id).then(sendResponse, (e) =>
       sendResponse({ ok: false, error: String(e) })
     );
     return true;
   }
   if (msg.type === "dl-cancel") {
-    const job = dlJobs.get(msg.videoId + ":" + msg.format);
+    const job = dlJobs.get(dlKey(msg));
     if (job && job.port) job.cancel();
     sendResponse({ ok: true });
     return;
@@ -99,8 +116,15 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     sendResponse({
       jobs: [...dlJobs.values()]
         .map((j) => j.state)
-        .filter((j) => j.videoId === msg.videoId)
+        .filter((j) => !j.listId && j.videoId === msg.videoId)
     });
+    return;
+  }
+  if (msg.type === "dl-query-lists") {
+    const jobs = [...dlJobs.values()].filter(
+      (j) => j.port && j.state.listId && sender.tab && j.tabId === sender.tab.id
+    );
+    sendResponse({ jobs: jobs.map((j) => j.state) });
     return;
   }
   if (msg.type === "dl-check") {

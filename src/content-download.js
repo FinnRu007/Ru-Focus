@@ -121,7 +121,7 @@
   }
 
   chrome.runtime.onMessage.addListener(function (msg) {
-    if (!msg || msg.type !== "dl-state" || !box) return;
+    if (!msg || msg.type !== "dl-state" || msg.job.listId || !box) return;
     if (msg.job.videoId !== videoId()) return;
     jobs[msg.job.format] = msg.job;
     render();
