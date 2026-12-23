@@ -18,6 +18,11 @@ var YTSD_DEFAULTS = {
   setStartVolume: false,       // Startlautstärke fest vorgeben
   startVolume: 50,             // 0–100 (nur wirksam, wenn setStartVolume an ist)
 
+  // YouTube: Download (braucht das Hilfsprogramm aus helper/)
+  showDownload: true,      // MP3-/MP4-Knöpfe unter dem Video anzeigen
+  mp3Quality: "best",      // best | 320 | 192 | 128
+  mp4Quality: "1080",      // best | 1080 | 720 | 480
+
   // Cookie-Banner
   autoRejectCookies: true, // Auf jeder Website versuchen, alle optionalen Cookies abzulehnen
 

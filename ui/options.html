@@ -152,6 +152,48 @@
       </section>
 
       <section class="card">
+        <h2>YouTube: Download</h2>
+        <label class="row">
+          <span class="label"
+            ><b>MP3- und MP4-Knöpfe anzeigen</b
+            ><span
+              >Zeigt die Knöpfe unter dem Video. Braucht einmalig das
+              Hilfsprogramm: <code>helper/install.bat</code> doppelklicken.</span
+            ></span
+          >
+          <span class="switch"
+            ><input type="checkbox" data-key="showDownload" /><span
+              class="slider"
+            ></span
+          ></span>
+        </label>
+        <label class="row">
+          <span class="label"><b>MP3-Qualität</b></span>
+          <select data-select="mp3Quality">
+            <option value="best">Beste (VBR)</option>
+            <option value="320">320 kbit/s</option>
+            <option value="192">192 kbit/s</option>
+            <option value="128">128 kbit/s</option>
+          </select>
+        </label>
+        <label class="row">
+          <span class="label"><b>MP4-Auflösung (maximal)</b></span>
+          <select data-select="mp4Quality">
+            <option value="best">Beste verfügbare</option>
+            <option value="1080">1080p</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </label>
+        <div class="row">
+          <span class="label"
+            ><b>Hilfsprogramm</b><span id="helperStatus">Wird geprüft …</span></span
+          >
+          <button type="button" class="btn" id="helperCheck">Prüfen</button>
+        </div>
+      </section>
+
+      <section class="card">
         <h2>Cookie-Banner</h2>
         <label class="row">
           <span class="label"
@@ -205,7 +247,7 @@
       <footer class="foot">
         <span id="version"></span>
         <a
-          href="https://github.com/FinnRu007/youtube-shorts-deaktivieren"
+          href="https://github.com/FinnRu007/Ru-Focus"
           target="_blank"
           rel="noopener"
           >Quellcode auf GitHub</a
@@ -215,5 +257,6 @@
 
     <script src="../src/defaults.js"></script>
     <script src="options.js"></script>
+    <script src="options-download.js"></script>
   </body>
 </html>

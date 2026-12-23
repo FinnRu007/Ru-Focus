@@ -6,7 +6,7 @@
    außerdem die zeitlich begrenzte Freischaltung ("Snooze").
    ============================================================ */
 
-importScripts("src/defaults.js");
+importScripts("src/defaults.js", "src/download-bg.js");
 
 // IDs ab diesem Wert gehören der Blockliste (damit sie eindeutig sind).
 const RULE_OFFSET = 1000;

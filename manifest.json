@@ -1,15 +1,16 @@
 {
   "manifest_version": 3,
   "name": "YouTube Shorts deaktivieren",
-  "version": "1.3.0",
-  "description": "Blendet YouTube Shorts/Playables/Umfragen aus, zeigt Dislikes, stoppt Auto-Übersetzung und Auto-Untertitel, setzt die Startlautstärke, blockiert Websites und lehnt Cookie-Banner ab.",
+  "version": "1.4.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu3s/xB4ec63EmPHGmpyxTBp48N8dDRFjBX2MDvjh1BJublaDLslpn12F2ZsV1b6a3UQwprG4np4u3Yl9LLmb9D3ytLHI9cl5BctQMclUj3uDgrBWpyrzUGNLzV9nqMGvY4dSuqJE8i3ojsmilTRWKlsKMU04GiKcFvtKqRvBAHVr87uxAXi1WhBZZY4n7S4joz/aRk6F/VQ8DOATa2D/tLxCOg0FLaR8H6VPRJ0WbaqzuFa6Cn+4xyXI5FXclrT3vsoTfhqBS8FzNn0/KVIqXxluR481U2HrkUFY4JIkyQ1dKv16O6MEqqG7YhG7ab55R/Da2QK79zA95affIZ9wvwIDAQAB",
+  "description": "Blendet YouTube Shorts/Playables/Umfragen aus, zeigt Dislikes, stoppt Auto-Übersetzung und Auto-Untertitel, setzt die Startlautstärke, blockiert Websites, lehnt Cookie-Banner ab.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage", "declarativeNetRequest", "alarms"],
+  "permissions": ["storage", "declarativeNetRequest", "alarms", "nativeMessaging"],
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background.js"
@@ -35,6 +36,12 @@
     {
       "matches": ["*://*.youtube.com/*"],
       "js": ["src/defaults.js", "src/content-player.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    },
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["src/defaults.js", "src/content-download.js"],
       "run_at": "document_idle",
       "all_frames": false
     },

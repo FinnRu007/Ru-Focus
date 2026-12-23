@@ -22,6 +22,8 @@ hilft:
 - **Startlautstärke festlegen** – Regler in den Optionen (0–100 %). Jede neue
   Wiedergabe startet mit dieser Lautstärke. Standardmäßig aus – dann ändert die
   Erweiterung nichts an der Lautstärke.
+- **MP3/MP4-Download**: zwei Knöpfe unter dem Video und im Popup. Braucht
+  einmalig ein kleines Hilfsprogramm, siehe [Download einrichten](#download-einrichten-windows).
 - **Website-Blocker** – frei wählbare Domains (z. B. `instagram.com`) werden beim
   Aufruf auf eine Hinweisseite umgeleitet. Von dort lässt sich eine Seite bei
   Bedarf für 10 Minuten freischalten.
@@ -54,6 +56,26 @@ Symbol-Popup, ausführlich über die Optionsseite.
 
 Funktioniert genauso in Edge, Brave und anderen Chromium-Browsern.
 
+## Download einrichten (Windows)
+
+1. `helper/install.bat` doppelklicken. Das Skript installiert bei Bedarf über
+   winget Python und yt-dlp (mit ffmpeg und Deno) und meldet das
+   Hilfsprogramm bei Chrome, Edge und Brave an.
+2. Erweiterung in `chrome://extensions` neu laden.
+3. In den Optionen unter „YouTube: Download“ auf *Prüfen* klicken.
+
+Dateien landen in `Downloads\YouTube`. Geht der Download nach einem YouTube-Umbau
+nicht mehr, `helper/update.bat` ausführen. Entfernen: `helper/uninstall.bat`.
+
+Eine Erweiterung allein kann das nicht: YouTube liefert Bild und Ton getrennt
+und verschleiert die Adressen, und MP3 muss erst umgewandelt werden. Deshalb
+reicht sie nur Video-ID, Format und Qualität an das Hilfsprogramm weiter
+(Native Messaging). Es nimmt nichts anderes an.
+
+Nur für eigene, freie oder ausdrücklich erlaubte Inhalte gedacht. Die
+YouTube-Nutzungsbedingungen untersagen Downloads ohne Erlaubnis, und das OLG
+Hamburg (5 U 54/23) sieht im „Rolling Cipher“ eine Schutzmaßnahme nach § 95a UrhG.
+
 ## Einstellungen
 
 - **Popup** (Klick auf das Symbol): die wichtigsten Schalter.
@@ -76,6 +98,9 @@ src/
                          (läuft in der Seite, world: MAIN – nur so ist die
                          YouTube-Player-API erreichbar)
   content-cookies.js     lehnt Cookie-Banner ab
+  content-download.js    MP3-/MP4-Knöpfe unter dem Video
+  download-bg.js         Verbindung vom Service-Worker zum Hilfsprogramm
+helper/                  Hilfsprogramm (Python, yt-dlp) samt Installation
 ui/
   popup.*                Symbol-Popup
   options.*              Optionsseite inkl. Blocklisten-Verwaltung
@@ -90,6 +115,7 @@ icons/                   16 / 32 / 48 / 128 px
 | `storage` | Einstellungen speichern |
 | `declarativeNetRequest` | gesperrte Domains auf die Hinweisseite umleiten |
 | `alarms` | die 10-Minuten-Freischaltung nach Ablauf zurücksetzen |
+| `nativeMessaging` | Downloads an das lokale Hilfsprogramm übergeben |
 | `host_permissions: <all_urls>` | Shorts auf YouTube, Cookie-Banner auf beliebigen Seiten, Abruf der Dislike-Zahl von `returnyoutubedislikeapi.com` |
 
 Die Erweiterung sendet keine personenbezogenen Daten. Einzige ausgehende Anfrage:

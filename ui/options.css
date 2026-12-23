@@ -171,3 +171,13 @@ input[type="range"] {
 .saved.show {
   opacity: 1;
 }
+
+/* ---------- Download ---------- */
+.row select {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--ink);
+}
